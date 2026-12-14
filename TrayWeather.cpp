@@ -19,6 +19,8 @@
 
 // Project
 #include <TrayWeather.h>
+#include <Maps.h>
+#include <QStandardPaths>
 #include <dialogs/AboutDialog.h>
 #include <dialogs/ConfigurationDialog.h>
 #include <Utils.h>
@@ -29,7 +31,7 @@
 #include <QObject>
 #include <QMenu>
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -38,7 +40,6 @@
 #include <QImage>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsScene>
-#include <QtWinExtras/QtWinExtrasDepends>
 #include <QGraphicsBlurEffect>
 #include <QDateTime>
 
@@ -176,7 +177,7 @@ void TrayWeather::showConfiguration()
 
   connect(m_configDialog, SIGNAL(languageChanged(const QString &)), this, SLOT(onLanguageChanged(const QString &)));
 
-  const auto scr = QApplication::desktop()->screenGeometry();
+  const auto scr = QGuiApplication::primaryScreen()->geometry();
   m_configDialog->move(scr.center() - m_configDialog->rect().center());
   m_configDialog->setModal(true);
   if(m_current.isValid()) m_configDialog->setCurrentTemperature(std::nearbyint(m_current.temp));
@@ -521,7 +522,7 @@ void TrayWeather::updateTooltip()
 
         painter.setPen(color);
         painter.setRenderHint(QPainter::RenderHint::TextAntialiasing, true);
-        painter.setRenderHint(QPainter::RenderHint::HighQualityAntialiasing, true);
+        painter.setRenderHint(QPainter::RenderHint::Antialiasing, true);
         painter.drawText(tempPixmap.rect(), Qt::AlignCenter, roundedString);
 
         if(m_configuration.trayTextBorder)
@@ -814,7 +815,6 @@ void TrayWeather::createMenuEntries()
 
   menu->addAction(maps);
 
-  maps->setEnabled(m_configuration.mapsEnabled);
 
   menu->addSeparator();
 
@@ -882,7 +882,7 @@ void TrayWeather::showAboutDialog()
 
   m_aboutDialog = new AboutDialog{};
 
-  auto scr = QApplication::desktop()->screenGeometry();
+  auto scr = QGuiApplication::primaryScreen()->geometry();
   m_aboutDialog->move(scr.center() - m_aboutDialog->rect().center());
   m_aboutDialog->setModal(true);
   m_aboutDialog->exec();
@@ -998,6 +998,13 @@ void TrayWeather::showTab()
 
   static int lastTab = 0;
 
+  const auto action = qobject_cast<QAction *>(sender());
+  if(action && action == contextMenu()->actions().at(4))
+  {
+    openMapsInBrowser(*m_provider);
+    return;
+  }
+
   const auto caller = qobject_cast<QAction *>(sender());
   if(caller)
   {
@@ -1017,6 +1024,8 @@ void TrayWeather::showTab()
   {
     lastTab = m_configuration.lastTab;
   }
+
+  if(lastTab == 4) lastTab = 0; // maps are no longer a tab.
 
   if(lastTab == 5)
   {
@@ -1052,14 +1061,12 @@ void TrayWeather::showTab()
   m_weatherDialog->setPollutionData(m_pData);
   m_weatherDialog->setUVData(m_vData);
   m_weatherDialog->setAlerts(m_alerts);
-
-  connect(m_weatherDialog, SIGNAL(mapsEnabled(bool)), this, SLOT(onMapsStateChanged(bool)));
   connect(m_weatherDialog, SIGNAL(alertsSeen()), this, SLOT(onAlertsSeen()));
 
   m_weatherDialog->show();
   m_weatherDialog->m_tabWidget->setCurrentIndex(lastTab);
 
-  auto scr = QApplication::desktop()->screenGeometry();
+  auto scr = QGuiApplication::primaryScreen()->geometry();
   m_weatherDialog->move(scr.center() - m_weatherDialog->rect().center());
   m_weatherDialog->setModal(true);
   m_weatherDialog->exec();
@@ -1153,14 +1160,6 @@ void TrayWeather::requestGeolocation()
 }
 
 //--------------------------------------------------------------------
-void TrayWeather::onMapsStateChanged(bool value)
-{
-  m_configuration.mapsEnabled = value;
-  const auto actions = contextMenu()->actions();
-  actions.at(4)->setEnabled(value);
-}
-
-//--------------------------------------------------------------------
 void TrayWeather::checkForUpdates()
 {
   m_updatesTimer.stop();
@@ -1192,7 +1191,7 @@ void TrayWeather::checkForUpdates()
   {
     if(m_updatesTimer.isActive()) m_updatesTimer.stop();
     auto msec = now.msecsTo(last);
-    m_updatesTimer.singleShot(msec, SLOT(checkForUpdates));
+    QTimer::singleShot(msec, this, SLOT(checkForUpdates()));
   }
   else
   {
@@ -1483,14 +1482,6 @@ void TrayWeather::setErrorTooltip(const QString &msg)
 //--------------------------------------------------------------------
 void TrayWeather::updateNetworkManager()
 {
-  if(m_netManager && (m_netManager->networkAccessible() != QNetworkAccessManager::Accessible))
-  {
-    disconnect(m_netManager.get(), SIGNAL(finished(QNetworkReply*)),
-               this,               SLOT(replyFinished(QNetworkReply*)));
-               
-    m_netManager = nullptr;           
-  }
-  
   if(!m_netManager)
   {
     m_netManager = std::make_shared<NetworkAccessManager>(this);
@@ -1589,7 +1580,7 @@ void TrayWeather::finishedDownload(const QByteArray& data)
 }
 
 //--------------------------------------------------------------------
-bool NativeEventFilter::nativeEventFilter(const QByteArray &eventType, void *message, long *result)
+bool NativeEventFilter::nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result)
 {
   const auto msg = reinterpret_cast<MSG*>(message);
 

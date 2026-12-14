@@ -263,7 +263,7 @@ struct Alert
    * \param other Other alert object. 
    *
    */
-  bool operator==(const Alert &other)
+  bool operator==(const Alert &other) const
   {
     return sender.compare(other.sender, Qt::CaseInsensitive) == 0 && event.compare(other.event, Qt::CaseInsensitive) == 0 && 
           startTime == other.startTime && endTime == other.endTime && description.compare(other.description, Qt::CaseInsensitive) == 0;
@@ -890,7 +890,7 @@ class ClickableLabel
      * \f Widget flags.
      *
      */
-    explicit ClickableLabel(QWidget *parent=0, Qt::WindowFlags f=0)
+    explicit ClickableLabel(QWidget *parent=0, Qt::WindowFlags f=Qt::WindowFlags())
     : QLabel(parent, f)
     {};
 
@@ -900,7 +900,7 @@ class ClickableLabel
      * \f Widget flags.
      *
      */
-    explicit ClickableLabel(const QString &text, QWidget *parent=0, Qt::WindowFlags f=0)
+    explicit ClickableLabel(const QString &text, QWidget *parent=0, Qt::WindowFlags f=Qt::WindowFlags())
     : QLabel(text, parent, f)
     {};
 
@@ -941,7 +941,7 @@ class ClickableHoverLabel
      * \f Widget flags.
      *
      */
-    explicit ClickableHoverLabel(QWidget *parent=0, Qt::WindowFlags f=0)
+    explicit ClickableHoverLabel(QWidget *parent=0, Qt::WindowFlags f=Qt::WindowFlags())
     : ClickableLabel(parent, f)
     {};
 
@@ -951,7 +951,7 @@ class ClickableHoverLabel
      * \f Widget flags.
      *
      */
-    explicit ClickableHoverLabel(const QString &text, QWidget *parent=0, Qt::WindowFlags f=0)
+    explicit ClickableHoverLabel(const QString &text, QWidget *parent=0, Qt::WindowFlags f=Qt::WindowFlags())
     : ClickableLabel(text, parent, f)
     {};
     
@@ -962,7 +962,7 @@ class ClickableHoverLabel
     {};
 
   protected:
-    virtual void enterEvent(QEvent *event) override
+    virtual void enterEvent(QEnterEvent *event) override
     {
       setCursor(Qt::PointingHandCursor);
       ClickableLabel::enterEvent(event);

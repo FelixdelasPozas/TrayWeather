@@ -1,0 +1,28 @@
+name: Windows build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          arch: win64_mingw
+          modules: qtcharts
+          tools: tools_mingw1310
+      - name: Build and package
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:IQTA_TOOLS\mingw1310_64\bin;$env:PATH"
+          cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build --parallel 4
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          mkdir dist
+          copy build\bvTrayWeather.exe dist\
+          windeployqt --release --compiler-runtime dist\bvTrayWeather.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bvTrayWeather-windows
+          path: dist

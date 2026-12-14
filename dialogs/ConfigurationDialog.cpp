@@ -1210,7 +1210,7 @@ void ConfigurationDialog::onLanguageChanged(int index)
   auto translations = TRANSLATIONS;
   std::sort(translations.begin(), translations.end());
 
-  auto idx = std::max(std::min(index, TRANSLATIONS.size() - 1), 0);
+  auto idx = std::max(std::min(index, static_cast<int>(TRANSLATIONS.size()) - 1), 0);
 
   emit languageChanged(translations.at(idx).file);
 }
@@ -1417,7 +1417,7 @@ PreviewWidget::PreviewWidget(QPixmap image, QWidget *p)
 {
   setWindowFlags(Qt::ToolTip|Qt::FramelessWindowHint);
   setLayout(new QVBoxLayout());
-  layout()->setMargin(3);
+  layout()->setContentsMargins(3,3,3,3);
   layout()->setContentsMargins(QMargins{5,5,5,5});
 
   auto label = new QLabel(this);
@@ -1710,7 +1710,7 @@ QPixmap ConfigurationDialog::generateTemperatureIconPixmap(QFont &font)
   }
 
   painter.setRenderHint(QPainter::RenderHint::TextAntialiasing, true);
-  painter.setRenderHint(QPainter::RenderHint::HighQualityAntialiasing, true);
+  painter.setRenderHint(QPainter::RenderHint::Antialiasing, true);
   painter.setPen(color);
   painter.drawText(pixmap.rect(), Qt::AlignCenter, roundedString);
 
@@ -1758,7 +1758,7 @@ QPixmap ConfigurationDialog::generateTemperatureIconPixmap(QFont &font)
   
   QPixmap background(m_pixmap);
   painter.begin(&background);
-  painter.setRenderHint(QPainter::RenderHint::HighQualityAntialiasing, true);
+  painter.setRenderHint(QPainter::RenderHint::Antialiasing, true);
   if(!m_backgroundColor->isChecked()) painter.fillRect(background.rect(), QColor(m_backgroundColorButton->property("iconColor").toString()));  
   painter.translate(rect.center());
   painter.scale(ratioX, ratioY);

@@ -61,7 +61,7 @@ class NativeEventFilter
     virtual ~NativeEventFilter()
     {};
 
-    virtual bool nativeEventFilter(const QByteArray &eventType, void *message, long *result);
+    virtual bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result);
   private:
     TrayWeather *m_tw; /** tray weather application reference. */
 };
@@ -130,11 +130,6 @@ class TrayWeather
      */
     void requestData();
 
-    /** \brief Updates the tray icon context menu with the state of the maps.
-     * \param[in] value true if maps enabled and false otherwise.
-     *
-     */
-    void onMapsStateChanged(bool value);
 
     /** \brief Changes the application language to the one specified.
      * \param[in] lang Language id.

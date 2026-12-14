@@ -22,7 +22,7 @@
 
 // Qt
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QToolTip>
 #include <QPainter>
 #include <QDateTime>
@@ -32,12 +32,12 @@
 
 //--------------------------------------------------------------------
 WeatherWidget::WeatherWidget(const ForecastData& data, const Configuration &config)
-: QWidget(QApplication::desktop(), Qt::WindowFlags())
+: QWidget(nullptr, Qt::WindowFlags())
 {
   setupUi(this);
   setWindowFlags(Qt::ToolTip|Qt::FramelessWindowHint|Qt::WindowStaysOnTopHint|Qt::WindowTransparentForInput);
   setPalette(QToolTip::palette());
-  layout()->setMargin(3);
+  layout()->setContentsMargins(3,3,3,3);
   layout()->setContentsMargins(QMargins{5,5,5,5});
 
   struct tm t;

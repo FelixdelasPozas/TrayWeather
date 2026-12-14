@@ -22,7 +22,7 @@
 
 // Qt
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QToolTip>
 #include <QPainter>
 #include <QDateTime>
@@ -39,13 +39,13 @@ constexpr int PADDING = 20;
 //-----------------------------------------------------------------------------
 CurrentWeatherWidget::CurrentWeatherWidget(const ForecastData& data, const PollutionData& pData, const UVData& uData,
                                            const Configuration& config, const QPoint& trayPosition) :
-    QWidget(QApplication::desktop(), Qt::WindowFlags()),
+    QWidget(nullptr, Qt::WindowFlags()),
     m_trayPos{trayPosition}
 {
     setupUi(this);
     setWindowFlags(Qt::Popup | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
     setWindowIcon(QIcon(":/TrayWeather/application.svg"));
-    layout()->setMargin(3);
+    layout()->setContentsMargins(3,3,3,3);
     layout()->setContentsMargins(QMargins{5, 5, 5, 5});
 
     m_icon->setPixmap(weatherPixmap(data, config.iconTheme, config.iconThemeColor)

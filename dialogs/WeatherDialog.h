@@ -30,20 +30,15 @@ struct ProviderCapabilities;
 
 // Qt
 #include <QDialog>
-#include <qwebview.h>
 #include <QWidget>
 
 // C++
 #include <memory>
 
-namespace QtCharts
-{
-  class QChart;
-  class QChartView;
-  class QLineSeries;
-}
+class QChart;
+class QChartView;
+class QLineSeries;
 
-class QWebView;
 class WeatherWidget;
 class PollutionWidget;
 class UVWidget;
@@ -115,10 +110,6 @@ class WeatherDialog
      */
     void setAlerts(const Alerts &alerts);
 
-    /** \brief Returns true if the maps tab is visible and false otherwise.
-     *
-     */
-    bool mapsEnabled() const;
 
     /** \brief Updates the weather provider object. 
      * \param[in] provider Weather data provider. 
@@ -127,7 +118,6 @@ class WeatherDialog
     void setWeatherProvider(std::shared_ptr<WeatherProvider> provider);
 
   signals:
-    void mapsEnabled(bool);
     void alertsSeen();
 
   protected:
@@ -165,22 +155,12 @@ class WeatherDialog
      */
     void onTabChanged(int index);
 
-    /** \brief Shows the maps tab once it has finished loading.
-     * \param[in] value true on load success and false otherwise.
-     *
-     */
-    void onLoadFinished(bool value);
 
     /** \brief Shows/hides the maps tab.
      *
      */
     void onMapsButtonPressed();
 
-    /** \brief Helper method to update the maps tab title on load progress.
-     * \param[in] progress progress value in [0-100].
-     *
-     */
-    void onLoadProgress(int progress);
 
     /** \brief Updates the state of the reset chart zoom button.
      *
@@ -220,26 +200,14 @@ class WeatherDialog
      */
     QColor pollutionColor(const int aqiValue);
 
-    /** \brief Updates the values of map layers in the configuration.
-     *
-     */
-    void updateMapLayerValues();
 
-    /** \brief Loads and translated the web page of the maps.
-     *
-     */
-    void loadMaps();
 
-    /** \brief Removes the maps tab.
-     *
-     */
-    void removeMaps();
 
     /** \brief Updates the visible series ranges.
      * \param[in] chart QChart object to update axes ranges.
      *
      */
-    void updateAxesRanges(QtCharts::QChart *chart);
+    void updateAxesRanges(QChart *chart);
 
     /** \brief Computes and returns the gradient for the given dates.
      * \param[in] begin Begin point in X axis.
@@ -258,9 +226,9 @@ class WeatherDialog
     ErrorWidget                     *m_weatherError;     /** Weather forecast error widget.  */
     ErrorWidget                     *m_pollutionError;   /** Pollution forecast error widget */
     ErrorWidget                     *m_uvError;          /** UV forecast error widget        */
-    QtCharts::QChartView            *m_weatherChart;     /** weather forecast chart view.    */
-    QtCharts::QChartView            *m_pollutionChart;   /** pollution forecast chart view.  */
-    QtCharts::QChartView            *m_uvChart;          /** UV forecast chart view.         */    
+    QChartView            *m_weatherChart;     /** weather forecast chart view.    */
+    QChartView            *m_pollutionChart;   /** pollution forecast chart view.  */
+    QChartView            *m_uvChart;          /** UV forecast chart view.         */    
     const Forecast                  *m_forecast;         /** forecast data.                  */
     const Pollution                 *m_pollution;        /** pollution data.                 */
     const UV                        *m_uv;               /** UV data.                        */
@@ -268,7 +236,6 @@ class WeatherDialog
     std::shared_ptr<WeatherWidget>   m_weatherTooltip;   /** weather char tooltip widget.    */
     std::shared_ptr<PollutionWidget> m_pollutionTooltip; /** pollution chart tooltip widget. */
     std::shared_ptr<UVWidget>        m_uvTooltip;        /** UV chart tooltip widget.        */
-    QWebView                        *m_webpage;          /** maps webpage.                   */
     AlertsWidget                    *m_alertsWidget;     /** Alerts widget.                  */
 };
 

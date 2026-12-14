@@ -165,7 +165,7 @@ void LocationFinderDialog::locations(const Locations &locations)
     if (location.translated.isEmpty())
     {
       localItem->setText(tr("No translation"));
-      localItem->setTextColor(Qt::gray);
+      localItem->setForeground(Qt::gray);
     }
     localItem->setTextAlignment(Qt::AlignCenter);
     m_locationsTable->setItem(row, 1, localItem);

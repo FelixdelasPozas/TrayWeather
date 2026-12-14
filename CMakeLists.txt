@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 3.10)
+cmake_minimum_required (VERSION 3.19)
 
 project(TrayWeather)
 
@@ -25,49 +25,14 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
 
 # Find the Qt5 library
-find_package(Qt5 COMPONENTS Widgets Network WebkitWidgets Charts LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Network Charts LinguistTools)
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wno-deprecated -mwindows -m64")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wno-deprecated ")
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wno-deprecated -mconsole -m64")
 
 if (CMAKE_BUILD_TYPE MATCHES Debug)
   set(CORE_EXTERNAL_LIBS ${CORE_EXTERNAL_LIBS} ${QT_QTTEST_LIBRARY})
 endif (CMAKE_BUILD_TYPE MATCHES Debug)
-
-set(CHARTS_INCLUDE_DIR "D:/Desarrollo/Bibliotecas/qtcharts-dev/src")
-set(CHARTS_INCLUDE_DIRS
-  "${CHARTS_INCLUDE_DIR}" 
-  "${CHARTS_INCLUDE_DIR}/charts"
-  "${CHARTS_INCLUDE_DIR}/charts/animations"
-  "${CHARTS_INCLUDE_DIR}/charts/areachart"
-  "${CHARTS_INCLUDE_DIR}/charts/axis"
-  "${CHARTS_INCLUDE_DIR}/axis/barcategoryaxis"
-  "${CHARTS_INCLUDE_DIR}/charts/axis/categoryaxis"
-  "${CHARTS_INCLUDE_DIR}/charts/axis/datetimeaxis"
-  "${CHARTS_INCLUDE_DIR}/charts/axis/logvalueaxis"
-  "${CHARTS_INCLUDE_DIR}/charts/axis/valueaxis"
-  "${CHARTS_INCLUDE_DIR}/charts/barchart"
-  "${CHARTS_INCLUDE_DIR}/charts/barchart/vertical"
-  "${CHARTS_INCLUDE_DIR}/charts/barchart/vertical/bar"
-  "${CHARTS_INCLUDE_DIR}/charts/barchart/vertical/percent"
-  "${CHARTS_INCLUDE_DIR}/charts/barchart/vertical/stacked"
-  "${CHARTS_INCLUDE_DIR}/charts/barchart/horizontal"
-  "${CHARTS_INCLUDE_DIR}/charts/barchart/horizontal/bar"
-  "${CHARTS_INCLUDE_DIR}/charts/barchart/horizontal/percent"
-  "${CHARTS_INCLUDE_DIR}/charts/barchart/horizontal/stacked"
-  "${CHARTS_INCLUDE_DIR}/charts/boxplotchart"
-  "${CHARTS_INCLUDE_DIR}/charts/domain"
-  "${CHARTS_INCLUDE_DIR}/charts/candlestickchart"
-  "${CHARTS_INCLUDE_DIR}/charts/layout"
-  "${CHARTS_INCLUDE_DIR}/charts/legend"
-  "${CHARTS_INCLUDE_DIR}/charts/linechart"
-  "${CHARTS_INCLUDE_DIR}/charts/piechart"
-  "${CHARTS_INCLUDE_DIR}/charts/scatterchart"
-  "${CHARTS_INCLUDE_DIR}/charts/splinechart"
-  "${CHARTS_INCLUDE_DIR}/charts/themes"
-  "${CHARTS_INCLUDE_DIR}/charts/xychart"
-)
 
 if(DEFINED MINGW)
   configure_file("${PROJECT_SOURCE_DIR}/resources.rc.in" "${PROJECT_BINARY_DIR}/resources.rc")
@@ -83,10 +48,6 @@ include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}
   ${CMAKE_BINARY_DIR}          # Generated .h files
   ${CMAKE_CURRENT_BINARY_DIR}  # For wrap/ui files
-  ${Qt5Widgets_INCLUDE_DIRS}
-  ${Qt5Multimedia_INCLUDE_DIRS}
-  ${Qt5WebKitWidgets_INCLUDE_DIRS}
-  ${CHARTS_INCLUDE_DIRS}
   )
 
 set(TRANSLATIONS_TS_FILES
@@ -105,18 +66,33 @@ set(TRANSLATIONS_TS_FILES
   languages/hu_HU.ts  
 )
 
-qt5_add_translation(TRANSLATIONS_QM_FILES ${TRANSLATIONS_TS_FILES})
+qt6_add_translation(TRANSLATIONS_QM_FILES ${TRANSLATIONS_TS_FILES})
 add_custom_target(translations DEPENDS ${TRANSLATIONS_QM_FILES})
-configure_file(languages/translations.qrc ${CMAKE_BINARY_DIR} COPYONLY)
+# Qt's own translations come from the installed Qt; missing ones are left out.
+get_target_property(QMAKE_EXE Qt6::qmake IMPORTED_LOCATION)
+execute_process(COMMAND ${QMAKE_EXE} -query QT_INSTALL_TRANSLATIONS OUTPUT_VARIABLE QT_TR_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(STRINGS languages/translations.qrc QRC_LINES)
+set(QRC_OUT "")
+foreach(LINE IN LISTS QRC_LINES)
+  if(LINE MATCHES "(qt_[A-Za-z_]+\\.qm)")
+    set(QM ${CMAKE_MATCH_1})
+    if(NOT EXISTS "${QT_TR_DIR}/${QM}")
+      continue()
+    endif()
+    file(COPY "${QT_TR_DIR}/${QM}" DESTINATION ${CMAKE_BINARY_DIR}/translations)
+  endif()
+  string(APPEND QRC_OUT "${LINE}\n")
+endforeach()
+file(WRITE ${CMAKE_BINARY_DIR}/translations.qrc "${QRC_OUT}")
 
 # Add Qt Resource files
-qt5_add_resources(RESOURCES
+qt6_add_resources(RESOURCES
   rsc/resources.qrc
   rsc/darktheme/style.qrc
   ${CMAKE_BINARY_DIR}/translations.qrc
 )
 
-qt5_wrap_ui(CORE_UI
+qt6_wrap_ui(CORE_UI
   # .ui for Qt
   dialogs/ConfigurationDialog.ui
   dialogs/AboutDialog.ui
@@ -156,15 +132,14 @@ set (CORE_SOURCES
 )
 
 set(CORE_EXTERNAL_LIBS
-  Qt5::Charts
-  Qt5::Widgets
-  Qt5::Network
-  Qt5::WebKitWidgets
-  advapi32
-  dwmapi
+  Qt6::Charts
+  Qt6::Widgets
+  Qt6::Network
 )
+if(WIN32)
+  list(APPEND CORE_EXTERNAL_LIBS advapi32 dwmapi)
+endif()
 
-add_executable(TrayWeather ${CORE_SOURCES})
+add_executable(TrayWeather WIN32 ${CORE_SOURCES})
 set_target_properties(TrayWeather PROPERTIES OUTPUT_NAME bvTrayWeather)
-target_link_libraries (TrayWeather ${CORE_EXTERNAL_LIBS})
-qt5_use_modules(TrayWeather Widgets Network WebKitWidgets Charts)
+target_link_libraries(TrayWeather ${CORE_EXTERNAL_LIBS})
