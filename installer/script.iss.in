@@ -17,7 +17,7 @@ Uninstallable=yes
 ChangesAssociations=no
 CloseApplications=no
 RestartApplications=no
-UninstallDisplayIcon={app}/TrayWeather.exe
+UninstallDisplayIcon={app}/bvTrayWeather.exe
 UninstallDisplayName=Tray Weather v@TRAYWEATHER_VERSION_MAJOR@.@TRAYWEATHER_VERSION_MINOR@.@TRAYWEATHER_VERSION_PATCH@
 SourceDir=@PROJECT_BINARY_DIR@
 SetupIconFile=@CMAKE_SOURCE_DIR@/rsc/application.ico
@@ -27,7 +27,7 @@ WizardImageFile=@CMAKE_SOURCE_DIR@/installer/image.bmp
 WizardSmallImageFile=@CMAKE_SOURCE_DIR@/installer/smallimage.bmp
 
 [Files]
-Source: "TrayWeather.exe"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: TaskKill('TrayWeather.exe')
+Source: "bvTrayWeather.exe"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: TaskKill('bvTrayWeather.exe')
 Source: "*.dll"; DestDir: "{app}";
 Source: "bearer/*.*"; DestDir: "{app}/bearer/";
 Source: "iconengines/*.*"; DestDir: "{app}/iconengines/";
@@ -44,8 +44,8 @@ begin
 end;
 
 [Icons]
-Name: "{group}\Tray Weather"; Filename: "{app}\TrayWeather.exe"; WorkingDir: "{app}"
+Name: "{group}\Tray Weather"; Filename: "{app}\bvTrayWeather.exe"; WorkingDir: "{app}"
 Name: "{group}\Uninstall Tray Weather"; Filename: "{uninstallexe}"
 
 [Run]
-Filename: "{app}\TrayWeather.exe"; Description: "Launch Tray Weather"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\bvTrayWeather.exe"; Description: "Launch Tray Weather"; Flags: postinstall nowait skipifsilent

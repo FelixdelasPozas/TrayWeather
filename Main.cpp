@@ -21,6 +21,7 @@
 #include <dialogs/ConfigurationDialog.h>
 #include <TrayWeather.h>
 #include <Utils.h>
+#include <Win11Style.h>
 
 // Qt
 #include <QApplication>
@@ -126,17 +127,7 @@ int main(int argc, char *argv[])
     }
   }
 
-  QString sheet;
-
-  if(!configuration.lightTheme)
-  {
-    QFile file(":qdarkstyle/style.qss");
-    file.open(QFile::ReadOnly | QFile::Text);
-    QTextStream ts(&file);
-    sheet = ts.readAll();
-  }
-
-  qApp->setStyleSheet(sheet);
+  Win11Style::apply(configuration.lightTheme);
   QObject::connect(qApp, &QCoreApplication::aboutToQuit, [&configuration](){ save(configuration); });
 
   TrayWeather application{configuration};

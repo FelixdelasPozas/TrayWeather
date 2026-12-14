@@ -171,4 +171,7 @@
     <file>iconThemes/climacons/50n.svg</file>
           
   </qresource>
+  <qresource prefix="/win11">
+    <file>win11.qss</file>
+  </qresource>
 </RCC>

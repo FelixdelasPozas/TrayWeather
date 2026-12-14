@@ -1,0 +1,27 @@
+QDialog { background: @window; }
+QToolTip { background: @card; color: @text; border: 1px solid @border; padding: 6px; }
+QTabWidget::pane { background: @card; border: 1px solid @border; border-radius: 8px; top: 4px; }
+QTabBar::tab { background: transparent; color: @text; padding: 6px 14px; margin-right: 2px; border: none; border-bottom: 3px solid transparent; }
+QTabBar::tab:hover { background: @hover; border-top-left-radius: 6px; border-top-right-radius: 6px; }
+QTabBar::tab:selected { border-bottom-color: @accent; font-weight: 600; }
+QGroupBox { background: @card; border: 1px solid @border; border-radius: 8px; margin-top: 24px; padding: 8px; }
+QGroupBox::title { subcontrol-origin: margin; left: 2px; top: 4px; font-weight: 600; }
+QPushButton, QToolButton { background: @card; color: @text; border: 1px solid @border; border-radius: 5px; padding: 5px 14px; }
+QToolButton { padding: 4px; }
+QPushButton:hover, QToolButton:hover { background: @hover; }
+QPushButton:default { background: @accent; color: @onaccent; border-color: @accent; }
+QPushButton:disabled { background: @card; color: #8a8a8a; border-color: @border; }
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { background: @card; color: @text; border: 1px solid @border; border-bottom: 1px solid #8a8a8a; border-radius: 5px; padding: 4px 8px; min-height: 20px; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus { border-bottom: 2px solid @accent; }
+QComboBox QAbstractItemView { background: @card; border: 1px solid @border; selection-background-color: @hover; selection-color: @text; padding: 4px; }
+QScrollBar:vertical { background: transparent; width: 10px; }
+QScrollBar:horizontal { background: transparent; height: 10px; }
+QScrollBar::handle { background: #8a8a8a; border-radius: 3px; margin: 2px; min-width: 30px; min-height: 30px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+QMenu { background: @card; color: @text; border: 1px solid @border; padding: 4px; }
+QMenu::item { padding: 7px 28px; border-radius: 4px; }
+QMenu::item:selected { background: @hover; }
+QMenu::separator { height: 1px; background: @border; margin: 4px 8px; }
+QProgressBar { background: @border; border: none; border-radius: 3px; text-align: center; }
+QProgressBar::chunk { background: @accent; border-radius: 3px; }

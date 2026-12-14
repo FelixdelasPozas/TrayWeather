@@ -24,6 +24,7 @@
 #include <widgets/AlertsWidget.h>
 #include <widgets/UVWidget.h>
 #include <Utils.h>
+#include <Win11Style.h>
 #include <Provider.h>
 
 // Qt
@@ -624,7 +625,7 @@ void WeatherDialog::setWeatherData(const ForecastData &current, const Forecast &
 
     auto oldChart = m_weatherChart->chart();
     m_weatherChart->setChart(forecastChart);
-    m_weatherChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : QColor("#232629"));    
+    m_weatherChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : Win11Style::surface(false));    
 
     connect(axisX, SIGNAL(rangeChanged(QDateTime, QDateTime)),
             this,  SLOT(onAreaChanged()));
@@ -1005,7 +1006,7 @@ void WeatherDialog::setUVData(const UV &data)
       uvLine->append(msec, entry.idx);
 
       auto color = uvColor(entry.idx);
-      if(static_cast<int>(std::nearbyint(entry.idx)) == 0) color = m_config->lightTheme ? this->palette().base().color() : QColor("#232629");
+      if(static_cast<int>(std::nearbyint(entry.idx)) == 0) color = m_config->lightTheme ? this->palette().base().color() : Win11Style::surface(false);
       color.setAlpha(210);
       plotAreaGradient.setColorAt(static_cast<double>(i)/(data.size()-1), color);
     }
@@ -1042,7 +1043,7 @@ void WeatherDialog::setUVData(const UV &data)
 
     auto oldChart = m_uvChart->chart();
     m_uvChart->setChart(uvChart);
-    m_uvChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : QColor("#232629"));
+    m_uvChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : Win11Style::surface(false));
 
     connect(axisX, SIGNAL(rangeChanged(QDateTime, QDateTime)),
             this,  SLOT(onAreaChanged()));
@@ -1230,7 +1231,7 @@ void WeatherDialog::setPollutionData(const Pollution &data)
 
     auto oldChart = m_pollutionChart->chart();
     m_pollutionChart->setChart(forecastChart);
-    m_pollutionChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : QColor("#232629"));
+    m_pollutionChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : Win11Style::surface(false));
 
     connect(axisX, SIGNAL(rangeChanged(QDateTime, QDateTime)),
             this,  SLOT(onAreaChanged()));
@@ -1349,7 +1350,7 @@ void WeatherDialog::onUVAreaChanged(QDateTime begin, QDateTime end)
     const auto msec = dtTime.toMSecsSinceEpoch();
 
     auto color = uvColor(entry.idx);
-    if(static_cast<int>(std::nearbyint(entry.idx)) == 0) color = m_config->lightTheme ? this->palette().base().color() : QColor("#232629");
+    if(static_cast<int>(std::nearbyint(entry.idx)) == 0) color = m_config->lightTheme ? this->palette().base().color() : Win11Style::surface(false);
     color.setAlpha(210);
 
     if(msec < begin.toMSecsSinceEpoch())

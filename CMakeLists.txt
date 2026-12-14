@@ -136,6 +136,7 @@ set (CORE_SOURCES
   ${CORE_UI}
   ${TRANSLATIONS_QM_FILES}
   Main.cpp
+  Win11Style.cpp
   Utils.cpp
   TrayWeather.cpp  
   dialogs/AboutDialog.cpp
@@ -160,8 +161,10 @@ set(CORE_EXTERNAL_LIBS
   Qt5::Network
   Qt5::WebKitWidgets
   advapi32
+  dwmapi
 )
 
 add_executable(TrayWeather ${CORE_SOURCES})
+set_target_properties(TrayWeather PROPERTIES OUTPUT_NAME bvTrayWeather)
 target_link_libraries (TrayWeather ${CORE_EXTERNAL_LIBS})
 qt5_use_modules(TrayWeather Widgets Network WebKitWidgets Charts)

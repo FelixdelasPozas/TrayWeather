@@ -21,6 +21,7 @@
 #include <dialogs/ConfigurationDialog.h>
 #include <dialogs/LocationFinderDialog.h>
 #include <Utils.h>
+#include <Win11Style.h>
 #include <Provider.h>
 #include <Providers/OpenMeteo.h>
 
@@ -666,17 +667,7 @@ void ConfigurationDialog::onThemeIndexChanged(int index)
   setMaximumSize(QWIDGETSIZE_MAX,QWIDGETSIZE_MAX);
   setMinimumSize(0,0);
 
-  QString sheet;
-
-  if(index != 0)
-  {
-    QFile file(":qdarkstyle/style.qss");
-    file.open(QFile::ReadOnly | QFile::Text);
-    QTextStream ts(&file);
-    sheet = ts.readAll();
-  }
-
-  qApp->setStyleSheet(sheet);
+  Win11Style::apply(index == 0);
 
   adjustSize();
   fixVisuals();
@@ -804,17 +795,7 @@ void ConfigurationDialog::changeEvent(QEvent *e)
     setConfiguration(backup);
     m_languageCombo->blockSignals(false);
 
-    QString sheet;
-
-    if(!backup.lightTheme)
-    {
-      QFile file(":qdarkstyle/style.qss");
-      file.open(QFile::ReadOnly | QFile::Text);
-      QTextStream ts(&file);
-      sheet = ts.readAll();
-    }
-
-    qApp->setStyleSheet(sheet);
+    Win11Style::apply(backup.lightTheme);
   }
 
   QDialog::changeEvent(e);

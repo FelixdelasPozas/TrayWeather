@@ -1,3 +1,8 @@
+# bvTrayWeather
+Better visual tray weather: a fork of [TrayWeather](https://github.com/FelixdelasPozas/TrayWeather) by Félix de las Pozas Álvarez (GPL-3.0), restyled for Windows 11 (December 2026).
+
+---
+
 
 Tray Weather
 ============
