@@ -6,7 +6,7 @@
     <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition/></Grid.RowDefinitions>
     <tb:TaskbarIcon x:Name="Tray" ContextMenuMode="SecondWindow" NoLeftClickDelay="True"/>
     <TextBlock x:Name="TitleBar" Text="bvTrayWeather" Padding="16,16,0,0" Style="{StaticResource CaptionTextBlockStyle}"/>
-    <NavigationView x:Name="Nav" Grid.Row="1" PaneDisplayMode="LeftCompact" IsBackButtonVisible="Collapsed" SelectionChanged="OnNavigate">
+    <NavigationView x:Name="Nav" Grid.Row="1" PaneDisplayMode="LeftCompact" IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="False" SelectionChanged="OnNavigate">
       <NavigationView.MenuItems>
         <NavigationViewItem x:Name="HomeItem" Content="Clima" Icon="Home"/>
       </NavigationView.MenuItems>
@@ -23,8 +23,8 @@
             </Grid>
             <Border Style="{StaticResource Card}">
               <StackPanel Orientation="Horizontal" Spacing="20">
-                <TextBlock x:Name="Emoji" FontSize="64" FontFamily="Segoe UI Emoji"/>
-                <TextBlock x:Name="Temp" Style="{StaticResource DisplayTextBlockStyle}"/>
+                <TextBlock x:Name="Emoji" FontSize="64" FontFamily="Segoe UI Emoji" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Temp" Style="{StaticResource DisplayTextBlockStyle}" VerticalAlignment="Center"/>
                 <StackPanel VerticalAlignment="Center">
                   <TextBlock x:Name="Condition" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                   <TextBlock x:Name="Feels" Opacity="0.7"/>
@@ -69,6 +69,7 @@
                 </Border>
               </DataTemplate></ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Button Content="Ver mapa do tempo (abre no navegador)" Click="OnMap"/>
             <HyperlinkButton Content="Dados: Open-Meteo.com" NavigateUri="https://open-meteo.com/"/>
           </StackPanel>
         </ScrollViewer>

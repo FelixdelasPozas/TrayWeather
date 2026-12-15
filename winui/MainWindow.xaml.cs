@@ -17,6 +17,7 @@ public sealed partial class MainWindow : Window
     readonly Settings settings = Settings.Load();
     readonly DispatcherTimer timer = new();
     bool loading = true, quitting;
+    readonly FlyoutWindow flyout;
 
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr hwnd);
 
@@ -31,6 +32,7 @@ public sealed partial class MainWindow : Window
         AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(760 * scale), (int)(820 * scale)));
         AppWindow.Closing += (_, e) => { if (!quitting) { e.Cancel = true; this.Hide(); } };
 
+        flyout = new FlyoutWindow(() => Open(false));
         var menu = new MenuFlyout();
         void Item(string text, Action action) => menu.Items.Add(new MenuFlyoutItem { Text = text, Command = new Command(action) });
         Item("Abrir", () => Open(false));
@@ -39,7 +41,7 @@ public sealed partial class MainWindow : Window
         menu.Items.Add(new MenuFlyoutSeparator());
         Item("Sair", () => { quitting = true; Tray.Dispose(); Close(); Environment.Exit(0); });
         Tray.ContextFlyout = menu;
-        Tray.LeftClickCommand = new Command(() => Open(false));
+        Tray.LeftClickCommand = new Command(() => flyout.Toggle(Root.RequestedTheme));
         SetTrayIcon("…");
         Tray.ForceCreate();
 
@@ -70,6 +72,9 @@ public sealed partial class MainWindow : Window
         Home.Visibility = e.IsSettingsSelected ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    void OnMap(object sender, RoutedEventArgs e) => _ = Windows.System.Launcher.LaunchUriAsync(new Uri(
+        string.Format(CultureInfo.InvariantCulture, "https://www.windy.com/{0}/{1}?{0},{1},8", settings.Latitude, settings.Longitude)));
+
     async void OnRefresh(object sender, RoutedEventArgs e) => await Refresh();
 
     async Task Refresh()
@@ -83,24 +88,14 @@ public sealed partial class MainWindow : Window
             Emoji.Text = w.Icon; Temp.Text = w.Temp; Condition.Text = w.Condition; Feels.Text = w.Feels;
             Details.ItemsSource = w.Details; Hours.ItemsSource = w.Hours; Days.ItemsSource = w.Days;
             Error.IsOpen = false;
+            flyout.Update(settings.City, w);
             SetTrayIcon(w.Temp);
             Tray.ToolTipText = $"{settings.City}\n{w.Temp} · {w.Condition}\n{w.Feels}";
         }
         catch (Exception ex) { Error.Message = ex.Message; Error.IsOpen = true; }
     }
 
-    void SetTrayIcon(string text)
-    {
-        // The tray follows the taskbar color, which "system background" approximates.
-        var dark = new UISettings().GetColorValue(UIColorType.Background).R < 128;
-        Tray.IconSource = new GeneratedIconSource
-        {
-            Text = text.TrimEnd('C', 'F'),
-            FontFamily = new FontFamily("Segoe UI Variable"),
-            FontSize = 68,
-            Foreground = new SolidColorBrush(dark ? Colors.White : Colors.Black),
-        };
-    }
+    void SetTrayIcon(string text) => Tray.Icon = TrayIcon.Create(text.TrimEnd('C', 'F'));
 
     async void OnSearch(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs e)
     {
