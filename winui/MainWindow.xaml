@@ -1,0 +1,88 @@
+<Window x:Class="BvTrayWeather.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tb="using:H.NotifyIcon">
+  <Grid x:Name="Root">
+    <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition/></Grid.RowDefinitions>
+    <tb:TaskbarIcon x:Name="Tray" ContextMenuMode="SecondWindow" NoLeftClickDelay="True"/>
+    <TextBlock x:Name="TitleBar" Text="bvTrayWeather" Padding="16,16,0,0" Style="{StaticResource CaptionTextBlockStyle}"/>
+    <NavigationView x:Name="Nav" Grid.Row="1" PaneDisplayMode="LeftCompact" IsBackButtonVisible="Collapsed" SelectionChanged="OnNavigate">
+      <NavigationView.MenuItems>
+        <NavigationViewItem x:Name="HomeItem" Content="Clima" Icon="Home"/>
+      </NavigationView.MenuItems>
+      <Grid>
+        <ScrollViewer x:Name="Home">
+          <StackPanel Padding="24" Spacing="12" MaxWidth="900">
+            <InfoBar x:Name="Error" Severity="Warning" IsClosable="False" Title="Não foi possível atualizar"/>
+            <Grid>
+              <StackPanel>
+                <TextBlock x:Name="Place" Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <TextBlock x:Name="Updated" Opacity="0.6"/>
+              </StackPanel>
+              <Button HorizontalAlignment="Right" Click="OnRefresh"><SymbolIcon Symbol="Refresh"/></Button>
+            </Grid>
+            <Border Style="{StaticResource Card}">
+              <StackPanel Orientation="Horizontal" Spacing="20">
+                <TextBlock x:Name="Emoji" FontSize="64" FontFamily="Segoe UI Emoji"/>
+                <TextBlock x:Name="Temp" Style="{StaticResource DisplayTextBlockStyle}"/>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock x:Name="Condition" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                  <TextBlock x:Name="Feels" Opacity="0.7"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <GridView x:Name="Details" SelectionMode="None">
+              <GridView.ItemTemplate><DataTemplate>
+                <Border Style="{StaticResource Card}" Width="180">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Label}" Opacity="0.7"/>
+                    <TextBlock Text="{Binding Value}" Style="{StaticResource SubtitleTextBlockStyle}"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate></GridView.ItemTemplate>
+            </GridView>
+            <TextBlock Text="Próximas 24 horas" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+            <GridView x:Name="Hours" SelectionMode="None" ScrollViewer.HorizontalScrollMode="Enabled" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollMode="Disabled">
+              <GridView.ItemsPanel><ItemsPanelTemplate><ItemsStackPanel Orientation="Horizontal"/></ItemsPanelTemplate></GridView.ItemsPanel>
+              <GridView.ItemTemplate><DataTemplate>
+                <Border Style="{StaticResource Card}" Width="84">
+                  <StackPanel Spacing="6" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding Label}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding Icon}" FontSize="28" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding Value}" Style="{StaticResource BodyStrongTextBlockStyle}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding Extra}" Opacity="0.6" HorizontalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate></GridView.ItemTemplate>
+            </GridView>
+            <TextBlock Text="7 dias" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+            <ItemsControl x:Name="Days">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,4">
+                  <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="40"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Label}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Icon}" FontSize="20"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Extra}" Opacity="0.6"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Value}"/>
+                  </Grid>
+                </Border>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <HyperlinkButton Content="Dados: Open-Meteo.com" NavigateUri="https://open-meteo.com/"/>
+          </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed">
+          <StackPanel Padding="24" Spacing="16" MaxWidth="600">
+            <TextBlock Text="Configurações" Style="{StaticResource TitleTextBlockStyle}"/>
+            <AutoSuggestBox x:Name="Search" Header="Cidade" PlaceholderText="Digite o nome e pressione Enter" QueryIcon="Find" DisplayMemberPath="Name" QuerySubmitted="OnSearch" SuggestionChosen="OnCity"/>
+            <ComboBox x:Name="Unit" Header="Temperatura" SelectionChanged="OnSetting"><x:String>Celsius (°C)</x:String><x:String>Fahrenheit (°F)</x:String></ComboBox>
+            <ComboBox x:Name="ThemeBox" Header="Tema" SelectionChanged="OnSetting"><x:String>Do sistema</x:String><x:String>Claro</x:String><x:String>Escuro</x:String></ComboBox>
+            <NumberBox x:Name="Interval" Header="Atualizar a cada (minutos)" Minimum="5" Maximum="180" SpinButtonPlacementMode="Inline" ValueChanged="OnInterval"/>
+            <ToggleSwitch x:Name="Autostart" Header="Iniciar com o Windows" Toggled="OnSetting"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </NavigationView>
+  </Grid>
+</Window>
