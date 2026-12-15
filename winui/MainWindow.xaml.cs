@@ -6,6 +6,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Microsoft.Win32;
 using Windows.UI.ViewManagement;
 
@@ -18,6 +19,7 @@ public sealed partial class MainWindow : Window
     readonly DispatcherTimer timer = new();
     bool loading = true, quitting;
     readonly FlyoutWindow flyout;
+    Report report;
 
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr hwnd);
 
@@ -48,6 +50,8 @@ public sealed partial class MainWindow : Window
         Unit.SelectedIndex = settings.Fahrenheit ? 1 : 0;
         ThemeBox.SelectedIndex = settings.Theme;
         Interval.Value = settings.Minutes;
+        WindBox.SelectedIndex = settings.Wind;
+        TrayBox.SelectedIndex = settings.TrayShowsIcon ? 1 : 0;
         using (var key = Registry.CurrentUser.OpenSubKey(RunKey)) Autostart.IsOn = key?.GetValue("bvTrayWeather") != null;
         Root.RequestedTheme = (ElementTheme)settings.Theme;
         loading = false;
@@ -89,7 +93,9 @@ public sealed partial class MainWindow : Window
             Details.ItemsSource = w.Details; Hours.ItemsSource = w.Hours; Days.ItemsSource = w.Days;
             Error.IsOpen = false;
             flyout.Update(settings.City, w);
-            SetTrayIcon(w.Temp);
+            SetTrayIcon(settings.TrayShowsIcon ? w.Icon.Replace("\uFE0F", "") : w.Temp);
+            report = w;
+            DrawChart();
             Tray.ToolTipText = $"{settings.City}\n{w.Temp} · {w.Condition}\n{w.Feels}";
         }
         catch (Exception ex) { Error.Message = ex.Message; Error.IsOpen = true; }
@@ -113,13 +119,61 @@ public sealed partial class MainWindow : Window
         await Refresh();
     }
 
+    async void OnLocate(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var city = await Weather.Locate();
+            (settings.City, settings.Latitude, settings.Longitude) = (city.Name, city.Latitude, city.Longitude);
+            settings.Save();
+            Nav.SelectedItem = HomeItem;
+            await Refresh();
+        }
+        catch (Exception ex) { Error.Message = ex.Message; Error.IsOpen = true; Nav.SelectedItem = HomeItem; }
+    }
+
+    void OnChartSize(object sender, SizeChangedEventArgs e) => DrawChart();
+
+    void DrawChart()
+    {
+        Chart.Children.Clear();
+        double width = Chart.ActualWidth, height = Chart.Height;
+        if (report == null || report.Temps.Count < 2 || width <= 0) return;
+        var accent = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+        double min = report.Temps.Min(), range = Math.Max(1, report.Temps.Max() - min), step = width / report.Temps.Count;
+        var line = new Polyline { Stroke = accent, StrokeThickness = 3, StrokeLineJoin = PenLineJoin.Round };
+        for (var i = 0; i < report.Temps.Count; i++)
+        {
+            var bar = new Rectangle { Width = step * 0.6, Height = report.Rain[i] / 100 * 60, Fill = accent, Opacity = 0.3 };
+            Canvas.SetLeft(bar, i * step + step * 0.2);
+            Canvas.SetTop(bar, height - 20 - bar.Height);
+            Chart.Children.Add(bar);
+            var y = 20 + (1 - (report.Temps[i] - min) / range) * 60;
+            line.Points.Add(new Windows.Foundation.Point(i * step + step / 2, y));
+            if (i % 3 != 0) continue;
+            void Label(string text, double top)
+            {
+                var block = new TextBlock { Text = text, FontSize = 12 };
+                Canvas.SetLeft(block, i * step);
+                Canvas.SetTop(block, top);
+                Chart.Children.Add(block);
+            }
+            Label($"{Math.Round(report.Temps[i])}°", y - 20);
+            Label(report.Hours[i].Label, height - 16);
+        }
+        Chart.Children.Add(line);
+    }
+
     void OnInterval(NumberBox sender, NumberBoxValueChangedEventArgs e) => Apply();
     void OnSetting(object sender, object e) => Apply();
 
     async void Apply()
     {
         if (loading) return;
-        var unitChanged = settings.Fahrenheit != (Unit.SelectedIndex == 1);
+        var changed = settings.Fahrenheit != (Unit.SelectedIndex == 1) || settings.Wind != WindBox.SelectedIndex
+            || settings.TrayShowsIcon != (TrayBox.SelectedIndex == 1);
+        settings.Wind = WindBox.SelectedIndex;
+        settings.TrayShowsIcon = TrayBox.SelectedIndex == 1;
         settings.Fahrenheit = Unit.SelectedIndex == 1;
         settings.Theme = ThemeBox.SelectedIndex;
         if (!double.IsNaN(Interval.Value)) settings.Minutes = (int)Interval.Value;
@@ -131,7 +185,7 @@ public sealed partial class MainWindow : Window
             if (Autostart.IsOn) key.SetValue("bvTrayWeather", $"\"{Environment.ProcessPath}\"");
             else key.DeleteValue("bvTrayWeather", false);
         }
-        if (unitChanged) await Refresh();
+        if (changed) await Refresh();
     }
 
     sealed class Command(Action action) : ICommand

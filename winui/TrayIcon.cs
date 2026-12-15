@@ -17,7 +17,7 @@ public static class TrayIcon
         using (var g = Graphics.FromImage(bitmap))
         {
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            using var font = new Font("Segoe UI", text.Length > 3 ? 30 : 42, FontStyle.Bold, GraphicsUnit.Pixel);
+            using var font = new Font(char.IsDigit(text[^1]) || text[^1] == '°' ? "Segoe UI" : "Segoe UI Emoji", char.IsDigit(text[^1]) || text[^1] == '°' ? (text.Length > 3 ? 30 : 42) : 52, FontStyle.Bold, GraphicsUnit.Pixel);
             using var brush = new SolidBrush(lightTaskbar ? Color.Black : Color.White);
             using var format = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
             format.FormatFlags |= StringFormatFlags.NoWrap | StringFormatFlags.NoClip;

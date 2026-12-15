@@ -55,6 +55,8 @@
                 </Border>
               </DataTemplate></GridView.ItemTemplate>
             </GridView>
+            <TextBlock Text="Temperatura (linha) e chance de chuva (barras), 24 h" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+            <Border Style="{StaticResource Card}"><Canvas x:Name="Chart" Height="140" SizeChanged="OnChartSize"/></Border>
             <TextBlock Text="7 dias" Style="{StaticResource BodyStrongTextBlockStyle}"/>
             <ItemsControl x:Name="Days">
               <ItemsControl.ItemTemplate><DataTemplate>
@@ -78,6 +80,9 @@
             <TextBlock Text="Configurações" Style="{StaticResource TitleTextBlockStyle}"/>
             <AutoSuggestBox x:Name="Search" Header="Cidade" PlaceholderText="Digite o nome e pressione Enter" QueryIcon="Find" DisplayMemberPath="Name" QuerySubmitted="OnSearch" SuggestionChosen="OnCity"/>
             <ComboBox x:Name="Unit" Header="Temperatura" SelectionChanged="OnSetting"><x:String>Celsius (°C)</x:String><x:String>Fahrenheit (°F)</x:String></ComboBox>
+            <Button Content="Detectar minha localização" Click="OnLocate"/>
+            <ComboBox x:Name="WindBox" Header="Vento" SelectionChanged="OnSetting"><x:String>km/h</x:String><x:String>m/s</x:String><x:String>mph</x:String></ComboBox>
+            <ComboBox x:Name="TrayBox" Header="Ícone da bandeja" SelectionChanged="OnSetting"><x:String>Temperatura</x:String><x:String>Condição do tempo</x:String></ComboBox>
             <ComboBox x:Name="ThemeBox" Header="Tema" SelectionChanged="OnSetting"><x:String>Do sistema</x:String><x:String>Claro</x:String><x:String>Escuro</x:String></ComboBox>
             <NumberBox x:Name="Interval" Header="Atualizar a cada (minutos)" Minimum="5" Maximum="180" SpinButtonPlacementMode="Inline" ValueChanged="OnInterval"/>
             <ToggleSwitch x:Name="Autostart" Header="Iniciar com o Windows" Toggled="OnSetting"/>
