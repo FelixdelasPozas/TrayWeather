@@ -19,6 +19,7 @@
 
 // Project
 #include <Utils.h>
+#include <QRandomGenerator>
 #include <ISO 3166-1-alpha-2.h>
 
 // Qt
@@ -414,7 +415,7 @@ void paintPixmap(QImage &img, const QColor &color)
   auto ptr = reinterpret_cast<QRgb *>(img.bits());
   const auto transparentPixel = QColor{Qt::transparent}.rgba();
 
-  for(long int i = 0; i < img.byteCount()/4; ++i)
+  for(long int i = 0; i < img.sizeInBytes()/4; ++i)
   {
     // Need to make white transparent to paint "monocolor" images (black usually).
     if((qAlpha(*ptr) != 0) && (qRed(*ptr) == 0xFF) && (qGreen(*ptr) == 0xFF) && (qBlue(*ptr) == 0xFF))
@@ -555,12 +556,12 @@ const QString randomString(const int length)
 {
   const QString possibleCharacters("abcdefghijklmnopqrstuvwxyz0123456789");
   
-  qsrand(time(nullptr));
+  
 
   QString randomString;
   for (int i = 0; i < length; ++i)
   {
-    randomString.append(possibleCharacters.at(qrand() % possibleCharacters.length()));
+    randomString.append(possibleCharacters.at(QRandomGenerator::global()->generate() % possibleCharacters.length()));
   }
 
   return randomString;
@@ -570,7 +571,7 @@ const QString randomString(const int length)
 const QStringList parseCSV(const QString& csvText)
 {
   auto text = csvText;
-  auto parts = text.remove('\n').split(',', QString::SplitBehavior::KeepEmptyParts, Qt::CaseInsensitive);
+  auto parts = text.remove('\n').split(',', Qt::KeepEmptyParts, Qt::CaseInsensitive);
 
   QString current;
   QStringList result;
@@ -1025,7 +1026,7 @@ QString temperatureIconText(const Configuration &c)
 //--------------------------------------------------------------------
 void RichTextItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
-  QStyleOptionViewItemV4 optionV4 = option;
+  QStyleOptionViewItem optionV4 = option;
   initStyleOption(&optionV4, index);
 
   auto style = optionV4.widget ? optionV4.widget->style() : QApplication::style();
@@ -1050,7 +1051,7 @@ void RichTextItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
 //--------------------------------------------------------------------
 QSize RichTextItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
-  QStyleOptionViewItemV4 options = option;
+  QStyleOptionViewItem options = option;
   initStyleOption(&options, index);
 
   QTextDocument doc;
@@ -1137,7 +1138,7 @@ bool subtractImage(QImage &base, const QImage &other)
   auto bPtr = reinterpret_cast<QRgb *>(base.bits());
   const auto transparentPixel = QColor{Qt::transparent}.rgba();
 
-  for(long int i = 0; i < other.byteCount()/4; ++i, ++oPtr, ++bPtr)
+  for(long int i = 0; i < other.sizeInBytes()/4; ++i, ++oPtr, ++bPtr)
   {
     if(*oPtr != transparentPixel)
       *bPtr = transparentPixel;

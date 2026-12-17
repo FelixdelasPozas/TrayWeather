@@ -24,27 +24,27 @@
 #include <widgets/AlertsWidget.h>
 #include <widgets/UVWidget.h>
 #include <Utils.h>
+#include <Win11Style.h>
 #include <Provider.h>
 
 // Qt
 #include <QTime>
 #include <QIcon>
-#include <charts/qchart.h>
-#include <charts/qchartview.h>
-#include <charts/qabstractseries.h>
-#include <charts/linechart/qlineseries.h>
-#include <charts/splinechart/qsplineseries.h>
-#include <charts/axis/datetimeaxis/qdatetimeaxis.h>
-#include <charts/axis/valueaxis/qvalueaxis.h>
-#include <charts/axis/categoryaxis/qcategoryaxis.h>
-#include <charts/barchart/vertical/bar/qbarseries.h>
-#include <charts/areachart/qareaseries.h>
-#include <charts/barchart/qbarset.h>
-#include <charts/legend/qlegend.h>
-#include <charts/legend/qlegendmarker.h>
+#include <QChart>
+#include <QChartView>
+#include <QAbstractSeries>
+#include <QLineSeries>
+#include <QSplineSeries>
+#include <QDateTimeAxis>
+#include <QValueAxis>
+#include <QCategoryAxis>
+#include <QBarSeries>
+#include <QAreaSeries>
+#include <QBarSet>
+#include <QLegend>
+#include <QLegendMarker>
 #include <QEasingCurve>
-#include <QWebView>
-#include <QWebFrame>
+#include <Maps.h>
 #include <QMessageBox>
 
 // C++
@@ -54,7 +54,6 @@
 #include <iostream>
 #include <array>
 
-using namespace QtCharts;
 
 const QString HIDE_DISABLED_TAB_STYLESHEET{"QTabBar::tab::disabled {width: 0; height: 0; margin: 0; padding: 0; border: none;} "};
 
@@ -66,7 +65,6 @@ WeatherDialog::WeatherDialog(std::shared_ptr<WeatherProvider> provider, QWidget*
 , m_config          {nullptr}
 , m_weatherTooltip  {nullptr}
 , m_pollutionTooltip{nullptr}
-, m_webpage         {nullptr}
 {
   setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
   setupUi(this);
@@ -77,7 +75,7 @@ WeatherDialog::WeatherDialog(std::shared_ptr<WeatherProvider> provider, QWidget*
   // Weather forecast tab
   auto weatherTabContents = new QWidget();
   auto weatherTabLayout = new QVBoxLayout();
-  weatherTabLayout->setMargin(0);
+  weatherTabLayout->setContentsMargins(0,0,0,0);
   weatherTabLayout->setSpacing(0);
   weatherTabContents->setLayout(weatherTabLayout);
 
@@ -99,7 +97,7 @@ WeatherDialog::WeatherDialog(std::shared_ptr<WeatherProvider> provider, QWidget*
   // Pollution forecast tab
   auto pollutionTabContents = new QWidget();
   auto pollutionTabLayout = new QVBoxLayout();
-  pollutionTabLayout->setMargin(0);
+  pollutionTabLayout->setContentsMargins(0,0,0,0);
   pollutionTabLayout->setSpacing(0);
   pollutionTabContents->setLayout(pollutionTabLayout);
 
@@ -121,7 +119,7 @@ WeatherDialog::WeatherDialog(std::shared_ptr<WeatherProvider> provider, QWidget*
   // UV forecast tab
   auto uvTabContents = new QWidget();
   auto uvTabLayout = new QVBoxLayout();
-  uvTabLayout->setMargin(0);
+  uvTabLayout->setContentsMargins(0,0,0,0);
   uvTabLayout->setSpacing(0);
   uvTabContents->setLayout(uvTabLayout);
 
@@ -140,20 +138,9 @@ WeatherDialog::WeatherDialog(std::shared_ptr<WeatherProvider> provider, QWidget*
 
   m_tabWidget->addTab(uvTabContents, QIcon(), tr("UV"));
 
-  // Maps tab
-  m_webpage = new QWebView;
-  m_webpage->setProperty("finished", false);
-  m_webpage->setRenderHint(QPainter::HighQualityAntialiasing, true);
-  m_webpage->setContextMenuPolicy(Qt::NoContextMenu);
-  m_webpage->setAcceptDrops(false);
-  m_webpage->settings()->setAttribute(QWebSettings::Accelerated2dCanvasEnabled, true);
-  m_webpage->settings()->setAttribute(QWebSettings::JavascriptEnabled, true);
-  m_webpage->settings()->setAttribute(QWebSettings::JavascriptCanOpenWindows, false);
-  m_webpage->settings()->setAttribute(QWebSettings::AcceleratedCompositingEnabled, true);
-  m_webpage->settings()->setAttribute(QWebSettings::JavascriptCanCloseWindows, false);
-  m_webpage->setToolTip(tr("Weather Maps."));
-
-  m_tabWidget->addTab(m_webpage, QIcon(), "");
+  // Maps open in the browser; the hidden tab keeps the tab indexes unchanged.
+  m_tabWidget->addTab(new QWidget, QIcon(), "");
+  m_tabWidget->setTabVisible(4, false);
 
   // Alerts tab
   m_alertsWidget = new AlertsWidget();
@@ -163,12 +150,6 @@ WeatherDialog::WeatherDialog(std::shared_ptr<WeatherProvider> provider, QWidget*
   // Signals to slots.
   connect(m_alertsWidget, SIGNAL(alertsSeen()), 
           this,           SLOT(onAlertsSeen()));
-          
-  connect(m_webpage, SIGNAL(loadFinished(bool)),
-          this, SLOT(onLoadFinished(bool)));
-
-  connect(m_webpage, SIGNAL(loadProgress(int)),
-          this, SLOT(onLoadProgress(int)));
 
   connect(m_reset, SIGNAL(clicked()),
           this,    SLOT(onResetButtonPressed()));
@@ -187,7 +168,6 @@ WeatherDialog::WeatherDialog(std::shared_ptr<WeatherProvider> provider, QWidget*
 //--------------------------------------------------------------------
 WeatherDialog::~WeatherDialog()
 {
-  updateMapLayerValues();
 }
 
 //--------------------------------------------------------------------
@@ -394,7 +374,7 @@ void WeatherDialog::setWeatherData(const ForecastData &current, const Forecast &
     axisYPrec->setLabelFormat("%.2f");
     axisYPrec->setTitleText(tr("%1 in %2").arg(precStr).arg(accuStr));
 
-    const auto theme = m_config->lightTheme ? QtCharts::QChart::ChartTheme::ChartThemeQt : QtCharts::QChart::ChartTheme::ChartThemeDark;
+    const auto theme = m_config->lightTheme ? QChart::ChartTheme::ChartThemeQt : QChart::ChartTheme::ChartThemeDark;
 
     auto forecastChart = new QChart();
     forecastChart->legend()->setVisible(true);
@@ -459,7 +439,7 @@ void WeatherDialog::setWeatherData(const ForecastData &current, const Forecast &
             pen.setWidth(2);
             pen.setColor(color);
 
-            auto line = new QtCharts::QSplineSeries(forecastChart);
+            auto line = new QSplineSeries(forecastChart);
             line->setPointsVisible(true);
             line->setPen(pen);
             line->setName(name);
@@ -477,12 +457,12 @@ void WeatherDialog::setWeatherData(const ForecastData &current, const Forecast &
             barpen.setWidth(1);
             barpen.setColor(color.darker());
 
-            auto barset = new QtCharts::QBarSet("");
+            auto barset = new QBarSet("");
             barset->setColor(color);
             barset->setLabel(name);
             barset->setPen(barpen);
 
-            auto line = new QtCharts::QBarSeries(forecastChart);
+            auto line = new QBarSeries(forecastChart);
             line->setName(name);
             line->append(barset);
             line->setUseOpenGL(true);
@@ -624,7 +604,7 @@ void WeatherDialog::setWeatherData(const ForecastData &current, const Forecast &
 
     auto oldChart = m_weatherChart->chart();
     m_weatherChart->setChart(forecastChart);
-    m_weatherChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : QColor("#232629"));    
+    m_weatherChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : Win11Style::surface(false));    
 
     connect(axisX, SIGNAL(rangeChanged(QDateTime, QDateTime)),
             this,  SLOT(onAreaChanged()));
@@ -647,12 +627,6 @@ void WeatherDialog::setWeatherData(const ForecastData &current, const Forecast &
     }
 
     onResetButtonPressed();
-  }
-
-  if(mapsEnabled())
-  {
-    updateMapLayerValues();
-    loadMaps();
   }
 }
 
@@ -692,10 +666,10 @@ void WeatherDialog::onTabChanged(int index)
 //--------------------------------------------------------------------
 void WeatherDialog::onChartHover(const QPointF& point, bool state)
 {
-  QtCharts::QLineSeries *currentLine = qobject_cast<QtCharts::QLineSeries *>(sender());
+  QLineSeries *currentLine = qobject_cast<QLineSeries *>(sender());
   if(!currentLine) return;
 
-  QtCharts::QChartView *currentChart = nullptr;
+  QChartView *currentChart = nullptr;
   switch(m_tabWidget->currentIndex())
   {
     case 1: currentChart = m_weatherChart; break;
@@ -779,25 +753,6 @@ void WeatherDialog::onChartHover(const QPointF& point, bool state)
 }
 
 //--------------------------------------------------------------------
-void WeatherDialog::onLoadFinished(bool value)
-{
-  if(mapsEnabled()) m_tabWidget->setTabText(4, tr("Maps"));
-
-  if(m_webpage) m_webpage->setProperty("finished", value);
-
-  if(isVisible() && !value)
-  {
-    QMessageBox msg{ this };
-    msg.setWindowTitle(tr("TrayWeather Maps"));
-    msg.setWindowIcon(QIcon{":/TrayWeather/application.svg"});
-    msg.setText(tr("The weather maps couldn't be loaded."));
-    msg.exec();
-
-    removeMaps();
-  }
-}
-
-//--------------------------------------------------------------------
 void WeatherDialog::setAlerts(const Alerts &alerts)
 {
   const auto hasAlerts = !alerts.isEmpty();
@@ -813,45 +768,11 @@ void WeatherDialog::setAlerts(const Alerts &alerts)
 }
 
 //--------------------------------------------------------------------
-bool WeatherDialog::mapsEnabled() const
-{
-  return m_tabWidget->isTabEnabled(4);
-}
-
-//--------------------------------------------------------------------
 void WeatherDialog::setWeatherProvider(std::shared_ptr<WeatherProvider> provider)
 {
   m_provider = provider;
 
   updateUI(provider->capabilities());
-}
-
-//--------------------------------------------------------------------
-void WeatherDialog::onMapsButtonPressed()
-{
-  auto enabled = mapsEnabled();
-  m_config->mapsEnabled = !enabled;
-  emit mapsEnabled(m_config->mapsEnabled);
-
-  if(enabled)
-  {
-    removeMaps();
-  }
-  else
-  {
-    m_tabWidget->setTabEnabled(4, true);
-    loadMaps();
-  }
-}
-
-//--------------------------------------------------------------------
-void WeatherDialog::onLoadProgress(int progress)
-{
-  if(mapsEnabled())
-  {
-    const auto mapsStr = tr("Maps");
-    m_tabWidget->setTabText(4, QString("%1 (%2%)").arg(mapsStr).arg(progress, 2, 10, QChar('0')));
-  }
 }
 
 //--------------------------------------------------------------------
@@ -937,7 +858,7 @@ void WeatherDialog::setUVData(const UV &data)
     axisY->setLabelFormat("%.1f");
     axisY->setTitleText(tr("Ultraviolet radiation index"));
 
-    const auto theme = m_config->lightTheme ? QtCharts::QChart::ChartTheme::ChartThemeQt : QtCharts::QChart::ChartTheme::ChartThemeDark;
+    const auto theme = m_config->lightTheme ? QChart::ChartTheme::ChartThemeQt : QChart::ChartTheme::ChartThemeDark;
 
     auto uvChart = new QChart();
     uvChart->legend()->setVisible(true);
@@ -1005,7 +926,7 @@ void WeatherDialog::setUVData(const UV &data)
       uvLine->append(msec, entry.idx);
 
       auto color = uvColor(entry.idx);
-      if(static_cast<int>(std::nearbyint(entry.idx)) == 0) color = m_config->lightTheme ? this->palette().base().color() : QColor("#232629");
+      if(static_cast<int>(std::nearbyint(entry.idx)) == 0) color = m_config->lightTheme ? this->palette().base().color() : Win11Style::surface(false);
       color.setAlpha(210);
       plotAreaGradient.setColorAt(static_cast<double>(i)/(data.size()-1), color);
     }
@@ -1042,7 +963,7 @@ void WeatherDialog::setUVData(const UV &data)
 
     auto oldChart = m_uvChart->chart();
     m_uvChart->setChart(uvChart);
-    m_uvChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : QColor("#232629"));
+    m_uvChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : Win11Style::surface(false));
 
     connect(axisX, SIGNAL(rangeChanged(QDateTime, QDateTime)),
             this,  SLOT(onAreaChanged()));
@@ -1103,7 +1024,7 @@ void WeatherDialog::setPollutionData(const Pollution &data)
     axisY->setLabelFormat("%i");
     axisY->setTitleText(tr("Concentration in %1").arg(CONCENTRATION_UNITS));
 
-    const auto theme = m_config->lightTheme ? QtCharts::QChart::ChartTheme::ChartThemeQt : QtCharts::QChart::ChartTheme::ChartThemeDark;
+    const auto theme = m_config->lightTheme ? QChart::ChartTheme::ChartThemeQt : QChart::ChartTheme::ChartThemeDark;
 
     auto forecastChart = new QChart();
     forecastChart->legend()->setVisible(true);
@@ -1230,7 +1151,7 @@ void WeatherDialog::setPollutionData(const Pollution &data)
 
     auto oldChart = m_pollutionChart->chart();
     m_pollutionChart->setChart(forecastChart);
-    m_pollutionChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : QColor("#232629"));
+    m_pollutionChart->setBackgroundBrush(m_config->lightTheme ? this->palette().base() : Win11Style::surface(false));
 
     connect(axisX, SIGNAL(rangeChanged(QDateTime, QDateTime)),
             this,  SLOT(onAreaChanged()));
@@ -1264,23 +1185,6 @@ void WeatherDialog::showEvent(QShowEvent *e)
 
   const auto wSize = size();
   if(wSize.width() < 717 || wSize.height() < 515) setFixedSize(717, 515);
-
-  if (m_config->mapsEnabled && m_provider && m_provider->capabilities().hasMaps)
-  {
-    if (!mapsEnabled())
-    {
-      onMapsButtonPressed();
-    }
-    else
-    {
-      m_webpage->reload();
-    }
-  }
-  else
-  {
-    if (mapsEnabled())
-      onMapsButtonPressed();
-  }
 }
 
 //--------------------------------------------------------------------
@@ -1349,7 +1253,7 @@ void WeatherDialog::onUVAreaChanged(QDateTime begin, QDateTime end)
     const auto msec = dtTime.toMSecsSinceEpoch();
 
     auto color = uvColor(entry.idx);
-    if(static_cast<int>(std::nearbyint(entry.idx)) == 0) color = m_config->lightTheme ? this->palette().base().color() : QColor("#232629");
+    if(static_cast<int>(std::nearbyint(entry.idx)) == 0) color = m_config->lightTheme ? this->palette().base().color() : Win11Style::surface(false);
     color.setAlpha(210);
 
     if(msec < begin.toMSecsSinceEpoch())
@@ -1409,51 +1313,11 @@ QColor WeatherDialog::pollutionColor(const int aqiValue)
 }
 
 //--------------------------------------------------------------------
-void WeatherDialog::updateMapLayerValues()
-{
-  if(m_webpage != nullptr && m_webpage->property("finished").toBool())
-  {
-    auto value = m_webpage->page()->mainFrame()->evaluateJavaScript("customGetLayer();");
-    if(!value.isNull())
-    {
-      auto result = value.toString();
-
-      QStringList translations, original;
-      translations << tr("Temperature") << tr("Rain") << tr("Wind") << tr("Clouds");
-      original     << "temperature"     << "rain"     << "wind"     << "clouds";
-
-      const auto it = std::find(translations.cbegin(), translations.cend(), result);
-      int dist = 0;
-      if(it != translations.cend()) dist = std::distance(translations.cbegin(), it);
-      m_config->lastLayer = original.at(dist);
-    }
-
-    value = m_webpage->page()->mainFrame()->evaluateJavaScript("customGetStreet();");
-    if(!value.isNull())
-    {
-    	QString result = "mapnik"; // default OpenStreetMaps;
-
-    	if(value.toString().compare("Google Maps", Qt::CaseInsensitive) == 0)
-    		result = "googlemap";
-    	else if(value.toString().compare("Google Satellite", Qt::CaseInsensitive) == 0)
-    		result = "googlesat";
-
-      m_config->lastStreetLayer = result;
-    }
-  }
-}
-
-//--------------------------------------------------------------------
 void WeatherDialog::changeEvent(QEvent *e)
 {
   if(e && e->type() == QEvent::LanguageChange)
   {
     retranslateUi(this);
-
-    if(mapsEnabled())
-    {
-      loadMaps();
-    }
 
     const QStringList tabNames{ tr("Current Weather"), tr("Forecast"), tr("Pollution"), tr("UV"), tr("Maps"), (m_tabWidget->isTabEnabled(5) ? tr("Alerts") : "") };
     for(int i = 0; i < m_tabWidget->count(); ++i)
@@ -1463,18 +1327,6 @@ void WeatherDialog::changeEvent(QEvent *e)
   }
 
   QDialog::changeEvent(e);
-}
-
-//--------------------------------------------------------------------
-void WeatherDialog::loadMaps()
-{
-  if(!m_webpage) return;
-
-  m_mapsButton->setText(tr("Hide Maps"));
-  m_mapsButton->setToolTip(tr("Hide weather maps tab."));
-
-  const auto webfile = m_provider->mapsPage();
-  m_webpage->setHtml(webfile);
 }
 
 //--------------------------------------------------------------------
@@ -1556,23 +1408,7 @@ void WeatherDialog::onLegendMarkerClicked()
 }
 
 //--------------------------------------------------------------------
-void WeatherDialog::removeMaps()
-{
-  m_mapsButton->setText(tr("Show Maps"));
-  m_mapsButton->setToolTip(tr("Show weather maps tab."));
-
-  m_tabWidget->setTabEnabled(4, false);
-  m_tabWidget->setTabText(4, "");
-
-  while(!m_tabWidget->isTabEnabled(m_tabWidget->currentIndex()))
-    m_tabWidget->setCurrentIndex(m_tabWidget->currentIndex()-1);
-
-  if(m_webpage && m_webpage->property("finished").toBool()) 
-    updateMapLayerValues();
-}
-
-//--------------------------------------------------------------------
-void WeatherDialog::updateAxesRanges(QtCharts::QChart *chart)
+void WeatherDialog::updateAxesRanges(QChart *chart)
 {
   auto series = chart->series();
   auto axes = chart->axes(Qt::Vertical);
@@ -1705,7 +1541,6 @@ void WeatherDialog::updateUI(const ProviderCapabilities &capabilities)
 
   if(!capabilities.hasMaps)
   {
-    if(mapsEnabled()) removeMaps();
     m_mapsButton->setVisible(false);
   }
 
@@ -1736,4 +1571,10 @@ void WeatherDialog::onForecastAreaChanged(QDateTime begin, QDateTime end)
   chart->setPlotAreaBackgroundBrush(plotAreaGradient);
   chart->setPlotAreaBackgroundVisible(true);
   chart->update();
+}
+
+//--------------------------------------------------------------------
+void WeatherDialog::onMapsButtonPressed()
+{
+  openMapsInBrowser(*m_provider);
 }

@@ -1,3 +1,10 @@
+# bvTrayWeather
+Better visual tray weather: a fork of [TrayWeather](https://github.com/FelixdelasPozas/TrayWeather) by Félix de las Pozas Álvarez (GPL-3.0), restyled for Windows 11 (December 2026).
+
+Build: Qt 6.4+ (Qt Charts) with MinGW, `cmake -S . -B build -G "MinGW Makefiles"`. WebKit is no longer needed; maps open in the default browser. The sections below describe the original project and may mention Qt 5.
+
+---
+
 
 Tray Weather
 ============

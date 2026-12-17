@@ -1,0 +1,28 @@
+<Window x:Class="BvTrayWeather.FlyoutWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid x:Name="Root" Padding="16" RowSpacing="12">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <TextBlock x:Name="Place" Text="Carregando…" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis"/>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
+      <TextBlock x:Name="Emoji" FontSize="40" FontFamily="Segoe UI Emoji" VerticalAlignment="Center"/>
+      <TextBlock x:Name="Temp" Style="{StaticResource TitleLargeTextBlockStyle}" VerticalAlignment="Center"/>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="Condition"/>
+        <TextBlock x:Name="Feels" Opacity="0.7" Style="{StaticResource CaptionTextBlockStyle}"/>
+      </StackPanel>
+    </StackPanel>
+    <TextBlock Grid.Row="2" x:Name="Info" Opacity="0.8" TextWrapping="Wrap"/>
+    <ItemsControl Grid.Row="3" x:Name="Hours">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate><DataTemplate>
+        <StackPanel Width="54" Spacing="4">
+          <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
+          <TextBlock Text="{Binding Icon}" HorizontalAlignment="Center" FontSize="22"/>
+          <TextBlock Text="{Binding Value}" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Button Grid.Row="4" x:Name="More" Content="Ver previsão completa" HorizontalAlignment="Stretch"/>
+  </Grid>
+</Window>
